@@ -27,10 +27,20 @@ def solve(data: bytes) -> int:
     input (no tokens) naturally sums to 0.
     """
     total = 0
+    # Inputs may repeat a small set of values hundreds of thousands
+    # of times; memoising each even token's square turns those
+    # repeats into dict lookups.  The cache is capped so a line of
+    # all-distinct values cannot grow it without bound.
+    squares: dict[bytes, int] = {}
     for token in data.split():
         if token[-1] in _EVEN_LAST_DIGITS:
-            value = int(token)
-            total += value * value
+            square = squares.get(token)
+            if square is None:
+                value = int(token)
+                square = value * value
+                if len(squares) < 100_000:
+                    squares[token] = square
+            total += square
     return total
 
 
