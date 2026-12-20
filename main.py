@@ -14,12 +14,22 @@ no even integer the answer is 0.
 import os
 
 
+_EVEN_LAST_DIGITS = frozenset(b"02468")
+
+
 def solve(data: bytes) -> int:
-    """Return the sum of squares of the even integers in *data*."""
+    """Return the sum of squares of the even integers in *data*.
+
+    Parity is read from each token's last digit, so odd integers --
+    including 1,000-digit ones -- are skipped without paying for a
+    big-integer parse that would only be thrown away.  The last
+    digit decides parity for negative integers too, and empty
+    input (no tokens) naturally sums to 0.
+    """
     total = 0
     for token in data.split():
-        value = int(token)
-        if value % 2 == 0:
+        if token[-1] in _EVEN_LAST_DIGITS:
+            value = int(token)
             total += value * value
     return total
 
